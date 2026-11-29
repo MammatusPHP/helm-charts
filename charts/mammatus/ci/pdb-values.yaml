@@ -1,0 +1,19 @@
+release: test
+
+podDisruptionBudget:
+  enabled: true
+  maxUnavailable: 1
+
+deployments:
+  - name: static-one
+    command: mammatus-queue
+    arguments:
+      - Some\\Class
+    replicas: 1
+    addOns: []
+  - name: static-two
+    command: mammatus-queue
+    arguments:
+      - Some\\Class
+    replicas: 2
+    addOns: []

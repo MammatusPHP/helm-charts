@@ -1,0 +1,24 @@
+{{- range .Values.deployments }}
+{{- $minReplicas := include "mammatus.deployment.minReplicas" . | int }}
+{{- if and (ge $minReplicas 2) (eq (include "mammatus.deployment.pdbEnabled" (dict "deployment" . "Values" $.Values)) "true") }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ .name }}
+  labels:
+    app.kubernetes.io/name: {{ include "mammatus.name" $ }}
+    app.kubernetes.io/instance: {{ .name }}
+spec:
+  {{- $pdbContext := dict "deployment" . "Values" $.Values }}
+  {{- if eq (include "mammatus.deployment.pdbUsesMinAvailable" $pdbContext) "true" }}
+  minAvailable: {{ include "mammatus.deployment.pdbMinAvailable" $pdbContext }}
+  {{- else }}
+  maxUnavailable: {{ include "mammatus.deployment.pdbMaxUnavailable" $pdbContext }}
+  {{- end }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ include "mammatus.name" $ }}
+      app.kubernetes.io/instance: {{ .name }}
+{{- end }}
+{{- end }}

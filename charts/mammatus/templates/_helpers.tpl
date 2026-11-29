@@ -62,3 +62,89 @@ Create the name of the service account to use
 {{- end -}}
 {{- end -}}
 
+{{/*
+Returns "true" when the deployment addOns include a KEDA ScaledObject.
+*/}}
+{{- define "mammatus.deployment.hasKeda" -}}
+{{- $hasKeda := false -}}
+{{- range .addOns -}}
+{{- if and (eq .type "deployment") (eq .helper "mammatus.keda.deployment") -}}
+{{- $hasKeda = true -}}
+{{- end -}}
+{{- end -}}
+{{- ternary "true" "false" $hasKeda -}}
+{{- end -}}
+
+{{/*
+Returns the configured minimum replica count for a deployment.
+*/}}
+{{- define "mammatus.deployment.minReplicas" -}}
+{{- $min := .replicas | default 1 -}}
+{{- range .addOns -}}
+{{- if and (eq .type "deployment") (eq .helper "mammatus.keda.deployment") -}}
+{{- $min = .arguments.minReplicaCount -}}
+{{- end -}}
+{{- end -}}
+{{- $min -}}
+{{- end -}}
+
+{{/*
+Returns "true" or "false". Per-deployment podDisruptionBudget.enabled overrides the global toggle.
+*/}}
+{{- define "mammatus.deployment.pdbEnabled" -}}
+{{- $deployment := .deployment -}}
+{{- $values := .Values -}}
+{{- $globalEnabled := false -}}
+{{- if and $values.podDisruptionBudget (hasKey $values.podDisruptionBudget "enabled") -}}
+{{- $globalEnabled = $values.podDisruptionBudget.enabled -}}
+{{- end -}}
+{{- if and $deployment.podDisruptionBudget (hasKey $deployment.podDisruptionBudget "enabled") -}}
+{{- ternary "true" "false" $deployment.podDisruptionBudget.enabled -}}
+{{- else -}}
+{{- ternary "true" "false" $globalEnabled -}}
+{{- end -}}
+{{- end -}}
+
+{{/*
+Returns "true" when minAvailable is configured globally or on the deployment.
+*/}}
+{{- define "mammatus.deployment.pdbUsesMinAvailable" -}}
+{{- $deployment := .deployment -}}
+{{- $values := .Values -}}
+{{- if and $deployment.podDisruptionBudget (hasKey $deployment.podDisruptionBudget "minAvailable") -}}
+true
+{{- else if and $values.podDisruptionBudget (hasKey $values.podDisruptionBudget "minAvailable") -}}
+true
+{{- else -}}
+false
+{{- end -}}
+{{- end -}}
+
+{{/*
+Returns minAvailable for a deployment PDB when configured.
+*/}}
+{{- define "mammatus.deployment.pdbMinAvailable" -}}
+{{- $deployment := .deployment -}}
+{{- $values := .Values -}}
+{{- if and $deployment.podDisruptionBudget (hasKey $deployment.podDisruptionBudget "minAvailable") -}}
+{{- $deployment.podDisruptionBudget.minAvailable -}}
+{{- else if and $values.podDisruptionBudget (hasKey $values.podDisruptionBudget "minAvailable") -}}
+{{- $values.podDisruptionBudget.minAvailable -}}
+{{- end -}}
+{{- end -}}
+
+{{/*
+Returns maxUnavailable for a deployment PDB when minAvailable is not configured.
+*/}}
+{{- define "mammatus.deployment.pdbMaxUnavailable" -}}
+{{- $deployment := .deployment -}}
+{{- $values := .Values -}}
+{{- if and $deployment.podDisruptionBudget (hasKey $deployment.podDisruptionBudget "maxUnavailable") -}}
+{{- $deployment.podDisruptionBudget.maxUnavailable -}}
+{{- else if and $values.podDisruptionBudget (hasKey $values.podDisruptionBudget "maxUnavailable") -}}
+{{- $values.podDisruptionBudget.maxUnavailable -}}
+{{- else -}}
+1
+{{- end -}}
+{{- end -}}
+
