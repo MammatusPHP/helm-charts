@@ -52,7 +52,7 @@ deployments: []
 #        helper: mammatus.keda.deployment
 #        arguments:
 #          idleReplicaCount: 0
-#          minReplicaCount: 1
+#          minReplicaCount: 1  # PDB is created automatically when minReplicaCount >= 2
 #          maxReplicaCount: 5
 #          cooldownPeriod: 1
 #          advanced:
@@ -102,9 +102,14 @@ deployments: []
 #        arguments:
 #          priorityClassName: "high"
 #  - name: some_service
+#    replicas: 2
 #    command: mammatus-vhost
 #    arguments:
 #      - Some\AnotherOtherClass\FQCN
+#    podDisruptionBudget:
+#      enabled: true
+#      maxUnavailable: 1
+#      # minAvailable: 1
 #    addOns:
 #      - helper: mammatus.container.resources
 #        type: container
@@ -181,6 +186,13 @@ ingressAnnotations: {}
 #  kubernetes.io/tls-acme: "true"
 #  nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
 #  nginx.ingress.kubernetes.io/ssl-redirect: "true"
+
+# When enabled, creates a PDB for each deployment with at least 2 minimum replicas.
+# Per-deployment podDisruptionBudget settings override these defaults.
+podDisruptionBudget:
+  enabled: true
+  maxUnavailable: 1
+  # minAvailable: 1
 
 volumes: {}
 #  name:
