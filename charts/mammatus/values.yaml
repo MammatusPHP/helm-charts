@@ -191,8 +191,15 @@ ingressAnnotations: {}
 #  nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
 #  nginx.ingress.kubernetes.io/ssl-redirect: "true"
 
-# When enabled, creates a PDB for each deployment with at least 2 minimum replicas.
-# Per-deployment podDisruptionBudget settings override these defaults.
+# Horizontal pod autoscalers, by deployment name. The autoscaler then owns the replica count of that deployment.
+autoscaling: {}
+#  some_service:
+#    minReplicas: 2
+#    maxReplicas: 4
+#    targetCPUUtilizationPercentage: 40
+
+# When enabled, creates a PDB for each deployment with at least 2 minimum replicas: its replicas, its autoscaling
+# minReplicas or its KEDA minReplicaCount. Per-deployment podDisruptionBudget settings override these defaults.
 podDisruptionBudget:
   enabled: true
   maxUnavailable: 1

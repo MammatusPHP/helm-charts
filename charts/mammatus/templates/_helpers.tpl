@@ -79,8 +79,11 @@ Returns "true" when the deployment addOns include a KEDA ScaledObject.
 Returns the configured minimum replica count for a deployment.
 */}}
 {{- define "mammatus.deployment.minReplicas" -}}
-{{- $min := .replicas | default 1 -}}
-{{- range .addOns -}}
+{{- $min := .deployment.replicas | default 1 -}}
+{{- with index .Values.autoscaling .deployment.name -}}
+{{- $min = .minReplicas -}}
+{{- end -}}
+{{- range .deployment.addOns -}}
 {{- if and (eq .type "deployment") (eq .helper "mammatus.keda.deployment") -}}
 {{- $min = .arguments.minReplicaCount -}}
 {{- end -}}
