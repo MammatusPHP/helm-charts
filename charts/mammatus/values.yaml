@@ -152,6 +152,10 @@ ingresses: []
 #    path: /
 #    annotations: {}
 
+# How long pods behind a service keep serving once Kubernetes stops them, before they get the signal to shut down. Meanwhile
+# ingress controllers and kube-proxy take them out of rotation, so requests stop coming before the servers do. 0 turns it off.
+shutdownDelaySeconds: 5
+
 timeZone: "Etc/UTC"
 env: {}
 #  key: value

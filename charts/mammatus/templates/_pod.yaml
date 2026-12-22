@@ -44,6 +44,12 @@ containers:
 {{- end }}
 {{- end }}
 {{- end }}
+{{- with .shutdownDelaySeconds }}
+    lifecycle:
+      preStop:
+        sleep:
+          seconds: {{ . }}
+{{- end }}
 {{- include "mammatus.volumeMounts" . | nindent 4 }}
 {{ include "mammatus.volumes" . }}
 {{- end }}
