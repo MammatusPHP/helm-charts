@@ -129,6 +129,20 @@ entries:
     version: 0.0.1
   mammatus:
   - apiVersion: v2
+    appVersion: 0.0.24
+    created: "2026-12-22T15:19:57.84562658Z"
+    description: MammatusPHP Chart
+    digest: 4095e0592a88258ba350968690a4e976209095ca852cf1524603b0f10cafd9be
+    maintainers:
+    - email: helm@ceesjankiewiet.nl
+      name: WyriHaximus
+      url: https://wyrihaximus.net/
+    name: mammatus
+    type: application
+    urls:
+    - https://github.com/MammatusPHP/helm-charts/releases/download/mammatus-0.0.24/mammatus-0.0.24.tgz
+    version: 0.0.24
+  - apiVersion: v2
     appVersion: 0.0.23
     created: "2026-09-15T20:34:38.229536065Z"
     description: MammatusPHP Chart
@@ -450,4 +464,4 @@ entries:
     urls:
     - https://github.com/MammatusPHP/helm-charts/releases/download/mammatus-0.0.1/mammatus-0.0.1.tgz
     version: 0.0.1
-generated: "2026-09-15T20:34:38.230019747Z"
+generated: "2026-12-22T15:19:57.845776302Z"
