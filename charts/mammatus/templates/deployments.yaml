@@ -1,4 +1,11 @@
 {{- range .Values.deployments }}
+{{- $deployment := . }}
+{{- $shutdownDelaySeconds := 0 }}
+{{- range $.Values.services }}
+{{- if eq .group $deployment.name }}
+{{- $shutdownDelaySeconds = $.Values.shutdownDelaySeconds }}
+{{- end }}
+{{- end }}
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -28,5 +35,5 @@ spec:
       {{- with $.Values.priorityClassName }}
       priorityClassName: "{{ . }}"
       {{- end }}
-      {{- include "mammatus.pod" (dict "Chart" $.Chart "Values" $.Values "name" .name "arguments" .arguments "command" .command "addOns" .addOns) | nindent 6 }}
+      {{- include "mammatus.pod" (dict "Chart" $.Chart "Values" $.Values "name" .name "arguments" .arguments "command" .command "addOns" .addOns "shutdownDelaySeconds" $shutdownDelaySeconds) | nindent 6 }}
 {{- end }}
