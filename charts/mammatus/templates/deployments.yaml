@@ -15,6 +15,10 @@ metadata:
     app.kubernetes.io/name: {{ include "mammatus.name" $ }}
     app.kubernetes.io/instance: {{ .name }}
 spec:
+  {{- /* An autoscaler owns the replica count, setting it here would undo its scaling on every upgrade */}}
+  {{- if not (or (eq (include "mammatus.deployment.hasKeda" .) "true") (hasKey $.Values.autoscaling .name)) }}
+  replicas: {{ .replicas | default 1 }}
+  {{- end }}
   selector:
     matchLabels:
       app.kubernetes.io/name: {{ include "mammatus.name" $ }}
