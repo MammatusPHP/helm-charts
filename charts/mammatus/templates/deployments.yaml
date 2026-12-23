@@ -39,5 +39,9 @@ spec:
       {{- with $.Values.priorityClassName }}
       priorityClassName: "{{ . }}"
       {{- end }}
+      {{- with include "mammatus.deployment.topologySpreadConstraints" (dict "deployment" . "Values" $.Values "Chart" $.Chart) }}
+      topologySpreadConstraints:
+        {{- . | trim | nindent 8 }}
+      {{- end }}
       {{- include "mammatus.pod" (dict "Chart" $.Chart "Values" $.Values "name" .name "arguments" .arguments "command" .command "addOns" .addOns "shutdownDelaySeconds" $shutdownDelaySeconds) | nindent 6 }}
 {{- end }}

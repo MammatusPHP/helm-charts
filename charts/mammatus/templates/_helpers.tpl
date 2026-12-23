@@ -163,3 +163,25 @@ Returns unhealthyPodEvictionPolicy for a deployment PDB, or nothing when it's em
 {{- $values.podDisruptionBudget.unhealthyPodEvictionPolicy -}}
 {{- end -}}
 {{- end -}}
+
+{{/*
+Returns the topology spread constraints for a deployment: its own when it has an entry by name, otherwise the defaults.
+Constraints without a labelSelector get the deployment's selector labels.
+*/}}
+{{- define "mammatus.deployment.topologySpreadConstraints" -}}
+{{- $name := .deployment.name -}}
+{{- $constraints := .Values.defaultTopologySpreadConstraints -}}
+{{- $own := index (.Values.topologySpreadConstraints | default dict) $name -}}
+{{- if not (kindIs "invalid" $own) -}}
+{{- $constraints = $own -}}
+{{- end -}}
+{{- range $constraints }}
+{{ toYaml (list .) }}
+  {{- if not (hasKey . "labelSelector") }}
+  labelSelector:
+    matchLabels:
+      app.kubernetes.io/name: {{ include "mammatus.name" $ }}
+      app.kubernetes.io/instance: {{ $name }}
+  {{- end }}
+{{- end }}
+{{- end -}}
