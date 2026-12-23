@@ -223,6 +223,38 @@ autoscaling: {}
 #      scaleDown:
 #        stabilizationWindowSeconds: 900
 
+# Spreads the pods of every deployment over the nodes, so losing one node doesn't take all of them. ScheduleAnyway makes it
+# a preference: pods still start when there is no room elsewhere. matchLabelKeys, for Kubernetes 1.27 or later, leaves the
+# pods of the previous version out of the count during a rollout. Constraints without a labelSelector get the deployment's.
+#
+# These replace the scheduler's own defaults, a weaker preference for different nodes and different zones. Add the zone
+# constraint when every node has the topology.kubernetes.io/zone label, or pods can end up in the same zone. Leave it out
+# when some don't: the scheduler then skips those nodes for all ScheduleAnyway constraints, the one for nodes included.
+defaultTopologySpreadConstraints:
+  - maxSkew: 1
+    topologyKey: kubernetes.io/hostname
+    whenUnsatisfiable: ScheduleAnyway
+    matchLabelKeys:
+      - pod-template-hash
+#  - maxSkew: 1
+#    topologyKey: topology.kubernetes.io/zone
+#    whenUnsatisfiable: ScheduleAnyway
+#    matchLabelKeys:
+#      - pod-template-hash
+
+# Topology spread constraints by deployment name, these replace the defaults above. An empty list leaves the deployment to
+# the scheduler's own defaults. With DoNotSchedule pods stay pending when they can't be spread, nodeTaintsPolicy: Honor
+# keeps nodes they can't run on, like a control plane or a drained node, from counting as empty ones.
+topologySpreadConstraints: {}
+#  some_service:
+#    - maxSkew: 1
+#      topologyKey: kubernetes.io/hostname
+#      whenUnsatisfiable: DoNotSchedule
+#      nodeTaintsPolicy: Honor
+#      matchLabelKeys:
+#        - pod-template-hash
+#  some_worker: []
+
 # When enabled, creates a PDB for each deployment with at least 2 minimum replicas: its replicas, its autoscaling
 # minReplicas or its KEDA minReplicaCount. Per-deployment podDisruptionBudget settings override these defaults.
 podDisruptionBudget:

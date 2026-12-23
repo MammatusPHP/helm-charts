@@ -2,8 +2,8 @@ apiVersion: v2
 name: mammatus
 description: MammatusPHP Chart
 type: application
-version: 0.0.26
-appVersion: 0.0.26
+version: 0.0.27
+appVersion: 0.0.27
 maintainers:
   - name: WyriHaximus
     email: helm@ceesjankiewiet.nl
