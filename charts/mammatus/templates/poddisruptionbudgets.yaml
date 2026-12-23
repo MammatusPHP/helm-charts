@@ -16,6 +16,9 @@ spec:
   {{- else }}
   maxUnavailable: {{ include "mammatus.deployment.pdbMaxUnavailable" $pdbContext }}
   {{- end }}
+  {{- with include "mammatus.deployment.pdbUnhealthyPodEvictionPolicy" $pdbContext }}
+  unhealthyPodEvictionPolicy: {{ . }}
+  {{- end }}
   selector:
     matchLabels:
       app.kubernetes.io/name: {{ include "mammatus.name" $ }}

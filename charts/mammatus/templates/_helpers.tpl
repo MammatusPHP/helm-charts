@@ -151,3 +151,15 @@ Returns maxUnavailable for a deployment PDB when minAvailable is not configured.
 {{- end -}}
 {{- end -}}
 
+{{/*
+Returns unhealthyPodEvictionPolicy for a deployment PDB, or nothing when it's empty or not configured.
+*/}}
+{{- define "mammatus.deployment.pdbUnhealthyPodEvictionPolicy" -}}
+{{- $deployment := .deployment -}}
+{{- $values := .Values -}}
+{{- if and $deployment.podDisruptionBudget (hasKey $deployment.podDisruptionBudget "unhealthyPodEvictionPolicy") -}}
+{{- $deployment.podDisruptionBudget.unhealthyPodEvictionPolicy -}}
+{{- else if and $values.podDisruptionBudget (hasKey $values.podDisruptionBudget "unhealthyPodEvictionPolicy") -}}
+{{- $values.podDisruptionBudget.unhealthyPodEvictionPolicy -}}
+{{- end -}}
+{{- end -}}
