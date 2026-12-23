@@ -2,8 +2,8 @@
 {{- define "mammatus.container.resources" -}}
 resources:
   limits:
-    cpu: {{ .arguments.cpu }}
-    memory: {{ .arguments.memory }}
+    cpu: {{ .arguments.cpuLimit | default .arguments.cpu }}
+    memory: {{ .arguments.memoryLimit | default .arguments.memory }}
   requests:
     cpu: {{ .arguments.cpu }}
     memory: {{ .arguments.memory }}

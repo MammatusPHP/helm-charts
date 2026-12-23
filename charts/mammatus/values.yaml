@@ -60,14 +60,14 @@ deployments: []
 #              behavior:
 #                scaleUp:
 #                  policies:
-#                    type: Pods
-#                    value: 1
-#                    periodSeconds: 1
+#                    - type: Pods
+#                      value: 1
+#                      periodSeconds: 1
 #                scaleDown:
 #                  policies:
-#                    type: Pods
-#                    value: 1
-#                    periodSeconds: 5
+#                    - type: Pods
+#                      value: 1
+#                      periodSeconds: 5
 #          triggers:
 #            - type: rabbitmq
 #              mode: QueueLength
@@ -110,6 +110,7 @@ deployments: []
 #      enabled: true
 #      maxUnavailable: 1
 #      # minAvailable: 1
+#      unhealthyPodEvictionPolicy: AlwaysAllow
 #    addOns:
 #      - helper: mammatus.container.resources
 #        type: container
@@ -174,7 +175,28 @@ image:
 
 resources:
   cpu: 100m
+  # CPU limit for pods without their own resources addOn, above the request so bursts aren't throttled. Defaults to cpu.
+  # cpuLimit: 400m
   memmory: 256Mi
+  # Memory limit for pods without their own resources addOn. Defaults to memmory. A node can't take memory back like it can
+  # CPU, so pods using more than their request are among the first to go when it runs out.
+  # memoryLimit: 512Mi
+
+# Probe timings, for every container with a probe addOn; the paths and ports come from the app. Liveness and readiness
+# have the Kubernetes defaults, startup gives a cold start a minute.
+probes:
+  startUp:
+    periodSeconds: 1
+    timeoutSeconds: 3
+    failureThreshold: 60
+  liveness:
+    periodSeconds: 10
+    timeoutSeconds: 1
+    failureThreshold: 3
+  readiness:
+    periodSeconds: 10
+    timeoutSeconds: 1
+    failureThreshold: 3
 
 priorityClassName: ""
 
@@ -197,6 +219,9 @@ autoscaling: {}
 #    minReplicas: 2
 #    maxReplicas: 4
 #    targetCPUUtilizationPercentage: 40
+#    behavior: # optional, passed as is to the autoscaler's spec.behavior
+#      scaleDown:
+#        stabilizationWindowSeconds: 900
 
 # When enabled, creates a PDB for each deployment with at least 2 minimum replicas: its replicas, its autoscaling
 # minReplicas or its KEDA minReplicaCount. Per-deployment podDisruptionBudget settings override these defaults.
@@ -204,6 +229,10 @@ podDisruptionBudget:
   enabled: true
   maxUnavailable: 1
   # minAvailable: 1
+  # IfHealthyBudget, the Kubernetes default, lets a node drain evict pods that aren't ready only while enough other pods
+  # are, so a busy pod gets the chance to recover. AlwaysAllow evicts them even when the budget is used up, so a broken
+  # deployment can't block a drain. Needs Kubernetes 1.27 or later, set it to "" to leave it out.
+  unhealthyPodEvictionPolicy: IfHealthyBudget
 
 volumes: {}
 #  name:

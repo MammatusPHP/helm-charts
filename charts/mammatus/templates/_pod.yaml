@@ -21,7 +21,7 @@ containers:
 {{- range .addOns }}
 {{- if eq .type "container" }}
 {{- if not (eq .helper "mammatus.container.port") }}
-{{- include .helper (dict "arguments" .arguments) | nindent 4 }}
+{{- include .helper (dict "arguments" .arguments "Values" $.Values) | nindent 4 }}
 {{- end }}
 {{- if eq .helper "mammatus.container.port" }}
 {{- $portsSet = true }}
@@ -32,7 +32,7 @@ containers:
 {{- end }}
 {{- end }}
 {{- if eq $resourcesSet false }}
-{{- include "mammatus.container.resources" (dict "arguments" (dict "cpu" $.Values.resources.cpu "memory" $.Values.resources.memmory)) | nindent 4 }}
+{{- include "mammatus.container.resources" (dict "arguments" (dict "cpu" $.Values.resources.cpu "cpuLimit" $.Values.resources.cpuLimit "memory" $.Values.resources.memmory "memoryLimit" $.Values.resources.memoryLimit)) | nindent 4 }}
 {{- end }}
 {{- if eq $portsSet true }}
     ports:

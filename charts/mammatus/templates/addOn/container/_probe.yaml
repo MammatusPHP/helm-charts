@@ -4,18 +4,15 @@ startupProbe:
   httpGet:
     path: {{ .arguments.startUp.path }}
     port: {{ .arguments.startUp.vhost }}
-  failureThreshold: 30
-  periodSeconds: 1
+  {{- toYaml .Values.probes.startUp | nindent 2 }}
 livenessProbe:
   httpGet:
     path: {{ .arguments.liveness.path }}
     port: {{ .arguments.liveness.vhost }}
-  failureThreshold: 3
-  periodSeconds: 1
+  {{- toYaml .Values.probes.liveness | nindent 2 }}
 readinessProbe:
   httpGet:
     path: {{ .arguments.readiness.path }}
     port: {{ .arguments.readiness.vhost }}
-  failureThreshold: 3
-  periodSeconds: 1
+  {{- toYaml .Values.probes.readiness | nindent 2 }}
 {{- end -}}
